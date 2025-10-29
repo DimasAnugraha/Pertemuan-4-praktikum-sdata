@@ -1,0 +1,174 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct MHS {
+    string nim;
+    string nama;
+    string prodi;
+    MHS* next;
+};
+
+// Tambah data pertama
+MHS* addToEmpty(MHS* last, string nim, string nama, string prodi) {
+    if (last = NULL) return last;
+    MHS* newNode = new MHS;
+    newNode->nim = nim;
+    newNode->nama = nama;
+    newNode->prodi = prodi;
+    newNode->next = newNode;
+    last = newNode;
+    return last;
+}
+
+// Tambah data di akhir
+MHS* addEnd(MHS* last, string nim, string nama, string prodi) {
+    if (last == NULL)
+        return addToEmpty(last, nim, nama, prodi);
+
+    MHS* newNode = new MHS;
+    newNode->nim = nim;
+    newNode->nama = nama;
+    newNode->prodi = prodi;
+    newNode->next = last->next;
+    last->next = newNode;
+    last = newNode;
+    return last;
+}
+
+// Hapus data berdasarkan nim
+void deleteNode(MHS** last, string nim) {
+    if (*last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    MHS* current = (*last)->next;
+    MHS* prev = *last;
+
+    // Jika hanya 1 data dan cocok
+    if (current == *last && current->nim == nim) {
+        delete current;
+        *last = NULL;
+        cout << "Data dengan nim " << nim << " berhasil dihapus.\n";
+        return;
+    }
+
+    // Jika data pertama cocok
+    if (current->nim == nim) {
+        prev->next = current->next;
+        delete current;
+        cout << "Data dengan nim " << nim << " berhasil dihapus.\n";
+        return;
+    }
+
+    // Cari data
+    while (current != *last && current->nim != nim) {
+        prev = current;
+        current = current->next;
+    }
+
+    // Jika ditemukan di node terakhir
+    if (current->nim == nim) {
+        prev->next = current->next;
+        if (current == *last)
+            *last = prev;
+        delete current;
+        cout << "Data dengan nim " << nim << " berhasil dihapus.\n";
+    } else {
+        cout << "Data dengan nim " << nim << " tidak ditemukan.\n";
+    }
+}
+
+// Update data berdasarkan nim
+void updateNode(MHS* last, string nim) {
+    if (last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    MHS* temp = last->next;
+    do {
+        if (temp->nim == nim) {
+            cout << "Data ditemukan. Masukkan data baru:\n";
+            cout << "Nama baru   : ";
+            cin.ignore();
+            getline(cin, temp->nama);
+            cout << "prodi baru : ";
+            getline(cin, temp->prodi);
+            cout << "Data berhasil diperbarui!\n";
+            return;
+        }
+        temp = temp->next;
+    } while (temp != last->next);
+
+    cout << "Data dengan nim " << nim << " tidak ditemukan.\n";
+}
+
+// Tampilkan semua data
+void display(MHS* last) {
+    if (last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    MHS* p = last->next;
+    cout << "\n=== DAFTAR DATA MHS ===\n";
+    do {
+        cout << "NIM   : " << p->nim << endl;
+        cout << "Nama   : " << p->nama << endl;
+        cout << "Prodi : " << p->prodi << endl;
+        cout << "----------------------\n";
+        p = p->next;
+    } while (p != last->next);
+}
+
+int main() {
+    MHS* last = NULL;
+    int pilihan;
+    string nim, nama, prodi;
+
+    do {
+        cout << "\n=== MENU DATA MAHASISWA	 ===\n";
+        cout << "1. Tambah Data\n";
+        cout << "2. Hapus Data\n";
+        cout << "3. Update Data\n";
+        cout << "4. Tampilkan Data\n";
+        cout << "5. Keluar\n";
+        cout << "Pilih: ";
+        cin >> pilihan;
+
+        switch (pilihan) {
+        case 1:
+            cout << "Masukkan nim    : ";
+            cin >> nim;
+            cin.ignore();
+            cout << "Masukkan Nama   : ";
+            getline(cin, nama);
+            cout << "Masukkan prodi : ";
+            getline(cin, prodi);
+            last = addEnd(last, nim, nama, prodi);
+            break;
+        case 2:
+            cout << "Masukkan nim yang akan dihapus: ";
+            cin >> nim;
+            deleteNode(&last, nim);
+            break;
+        case 3:
+            cout << "Masukkan nim yang akan diupdate: ";
+            cin >> nim;
+            updateNode(last, nim);
+            break;
+        case 4:
+            display(last);
+            break;
+        case 5:
+            cout << "Keluar dari program.\n";
+            break;
+        default:
+            cout << "Pilihan tidak valid.\n";
+        }
+    } while (pilihan != 5);
+
+    return 0;
+}
