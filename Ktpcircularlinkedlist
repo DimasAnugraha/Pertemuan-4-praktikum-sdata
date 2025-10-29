@@ -1,0 +1,174 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct KTP {
+    string nik;
+    string nama;
+    string alamat;
+    KTP* next;
+};
+
+// Tambah data pertama
+KTP* addToEmpty(KTP* last, string nik, string nama, string alamat) {
+    if (last = NULL) return last;
+    KTP* newNode = new KTP;
+    newNode->nik = nik;
+    newNode->nama = nama;
+    newNode->alamat = alamat;
+    newNode->next = newNode;
+    last = newNode;
+    return last;
+}
+
+// Tambah data di akhir
+KTP* addEnd(KTP* last, string nik, string nama, string alamat) {
+    if (last == NULL)
+        return addToEmpty(last, nik, nama, alamat);
+
+    KTP* newNode = new KTP;
+    newNode->nik = nik;
+    newNode->nama = nama;
+    newNode->alamat = alamat;
+    newNode->next = last->next;
+    last->next = newNode;
+    last = newNode;
+    return last;
+}
+
+// Hapus data berdasarkan NIK
+void deleteNode(KTP** last, string nik) {
+    if (*last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    KTP* current = (*last)->next;
+    KTP* prev = *last;
+
+    // Jika hanya 1 data dan cocok
+    if (current == *last && current->nik == nik) {
+        delete current;
+        *last = NULL;
+        cout << "Data dengan NIK " << nik << " berhasil dihapus.\n";
+        return;
+    }
+
+    // Jika data pertama cocok
+    if (current->nik == nik) {
+        prev->next = current->next;
+        delete current;
+        cout << "Data dengan NIK " << nik << " berhasil dihapus.\n";
+        return;
+    }
+
+    // Cari data
+    while (current != *last && current->nik != nik) {
+        prev = current;
+        current = current->next;
+    }
+
+    // Jika ditemukan di node terakhir
+    if (current->nik == nik) {
+        prev->next = current->next;
+        if (current == *last)
+            *last = prev;
+        delete current;
+        cout << "Data dengan NIK " << nik << " berhasil dihapus.\n";
+    } else {
+        cout << "Data dengan NIK " << nik << " tidak ditemukan.\n";
+    }
+}
+
+// Update data berdasarkan NIK
+void updateNode(KTP* last, string nik) {
+    if (last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    KTP* temp = last->next;
+    do {
+        if (temp->nik == nik) {
+            cout << "Data ditemukan. Masukkan data baru:\n";
+            cout << "Nama baru   : ";
+            cin.ignore();
+            getline(cin, temp->nama);
+            cout << "Alamat baru : ";
+            getline(cin, temp->alamat);
+            cout << "Data berhasil diperbarui!\n";
+            return;
+        }
+        temp = temp->next;
+    } while (temp != last->next);
+
+    cout << "Data dengan NIK " << nik << " tidak ditemukan.\n";
+}
+
+// Tampilkan semua data
+void display(KTP* last) {
+    if (last == NULL) {
+        cout << "Data masih kosong.\n";
+        return;
+    }
+
+    KTP* p = last->next;
+    cout << "\n=== DAFTAR DATA KTP ===\n";
+    do {
+        cout << "NIK    : " << p->nik << endl;
+        cout << "Nama   : " << p->nama << endl;
+        cout << "Alamat : " << p->alamat << endl;
+        cout << "----------------------\n";
+        p = p->next;
+    } while (p != last->next);
+}
+
+int main() {
+    KTP* last = NULL;
+    int pilihan;
+    string nik, nama, alamat;
+
+    do {
+        cout << "\n=== MENU KTP ===\n";
+        cout << "1. Tambah Data\n";
+        cout << "2. Hapus Data\n";
+        cout << "3. Update Data\n";
+        cout << "4. Tampilkan Data\n";
+        cout << "5. Keluar\n";
+        cout << "Pilih: ";
+        cin >> pilihan;
+
+        switch (pilihan) {
+        case 1:
+            cout << "Masukkan NIK    : ";
+            cin >> nik;
+            cin.ignore();
+            cout << "Masukkan Nama   : ";
+            getline(cin, nama);
+            cout << "Masukkan Alamat : ";
+            getline(cin, alamat);
+            last = addEnd(last, nik, nama, alamat);
+            break;
+        case 2:
+            cout << "Masukkan NIK yang akan dihapus: ";
+            cin >> nik;
+            deleteNode(&last, nik);
+            break;
+        case 3:
+            cout << "Masukkan NIK yang akan diupdate: ";
+            cin >> nik;
+            updateNode(last, nik);
+            break;
+        case 4:
+            display(last);
+            break;
+        case 5:
+            cout << "Keluar dari program.\n";
+            break;
+        default:
+            cout << "Pilihan tidak valid.\n";
+        }
+    } while (pilihan != 5);
+
+    return 0;
+}
